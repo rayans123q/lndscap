@@ -579,15 +579,20 @@ export default function App() {
       }
 
       if (transformRef.current) {
+        // Reset to fully-before state whenever user scrolls back up into the section
+        gsap.set(transformRef.current, { clearProps: 'all' });
+
         ScrollTrigger.create({
           trigger: transformRef.current,
-          start: 'top 85%',
-          end: 'bottom 45%',
-          scrub: 0.3,
+          start: 'top top',
+          end: '+=120%',
+          pin: true,
+          anticipatePin: 1,
+          scrub: 0.6,
           onUpdate: (self: { progress: number }) => {
             if (!isDraggingRef.current) {
-              const targetPct = Math.round(100 - self.progress * 70);
-              const clamped = Math.max(0, Math.min(100, targetPct));
+              // progress 0 ? 1: before image (100%) slides away revealing after image (0%)
+              const clamped = Math.max(0, Math.min(100, Math.round(100 - self.progress * 100)));
               if (compColdRef.current) {
                 compColdRef.current.style.clipPath = `inset(0 ${100 - clamped}% 0 0)`;
                 compColdRef.current.style.transition = 'none';
@@ -600,7 +605,7 @@ export default function App() {
           },
           onLeave: () => {
             if (!isDraggingRef.current) {
-              setSplitPct(30);
+              setSplitPct(0);
             }
           },
           onLeaveBack: () => {
