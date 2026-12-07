@@ -597,13 +597,12 @@ export default function App() {
               const cold = compColdRef.current;
               const handle = compHandleRef.current;
               if (cold) {
-                // inset right by (100-pct)% so before image shows from left up to handle
-                cold.style.clipPath = `inset(0 ${100 - pct}% 0 0)`;
+                // inset right by pct% so before image shows fully at start, then clips away
+                cold.style.clipPath = `inset(0 ${pct}% 0 0)`;
                 cold.style.transition = 'none';
               }
               if (handle) {
                 handle.style.left = `${pct}%`;
-                handle.style.transform = 'translateX(-50%)';
                 handle.style.transition = 'none';
               }
             }
