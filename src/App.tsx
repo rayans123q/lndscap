@@ -203,7 +203,7 @@ export default function App() {
   const [serviceChoice, setServiceChoice] = useState<CrewModeId>('lawn');
   const [activeStage, setActiveStage] = useState<number>(0);
   const [captionBlur, setCaptionBlur] = useState<boolean>(false);
-  const [splitPct, setSplitPct] = useState<number>(100);
+  const [splitPct, setSplitPct] = useState<number>(0);
   const [splitAnimate, setSplitAnimate] = useState<boolean>(false);
   const [activeReviewIdx, setActiveReviewIdx] = useState<number>(0);
   const [reviewBlur, setReviewBlur] = useState<boolean>(false);
@@ -585,29 +585,36 @@ export default function App() {
         ScrollTrigger.create({
           trigger: transformRef.current,
           start: 'top top',
-          end: '+=120%',
+          end: '+=150%',
           pin: true,
           anticipatePin: 1,
-          scrub: 0.8,
+          scrub: true,
           onUpdate: (self: { progress: number }) => {
             if (!isDraggingRef.current) {
-              // Drive handle from 100 (fully before, left) ? 0 (fully after, right) as user scrolls down
-              const pct = Math.max(2, Math.min(98, 100 - self.progress * 100));
-              if (compColdRef.current) {
-                compColdRef.current.style.clipPath = `inset(0 ${100 - pct}% 0 0)`;
-                compColdRef.current.style.transition = 'none';
+              // progress 0 = handle fully left (before image covers all)
+              // progress 1 = handle fully right (after image fully revealed)
+              const pct = self.progress * 100; // 0..100
+              const cold = compColdRef.current;
+              const handle = compHandleRef.current;
+              if (cold) {
+                // inset right by (100-pct)% so before image shows from left up to handle
+                cold.style.clipPath = `inset(0 ${100 - pct}% 0 0)`;
+                cold.style.transition = 'none';
               }
-              if (compHandleRef.current) {
-                compHandleRef.current.style.left = `${pct}%`;
-                compHandleRef.current.style.transition = 'none';
+              if (handle) {
+                handle.style.left = `${pct}%`;
+                handle.style.transform = 'translateX(-50%)';
+                handle.style.transition = 'none';
               }
             }
           },
           onLeave: () => {
-            if (!isDraggingRef.current) updateSplit(2, false);
+            // scrolled past: leave handle fully right (after fully revealed)
+            if (!isDraggingRef.current) updateSplit(100, false);
           },
           onLeaveBack: () => {
-            if (!isDraggingRef.current) updateSplit(100, false);
+            // scrolled back above: reset handle to fully left (before fully visible)
+            if (!isDraggingRef.current) updateSplit(0, false);
           },
         });
       }
