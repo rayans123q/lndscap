@@ -203,7 +203,7 @@ export default function App() {
   const [serviceChoice, setServiceChoice] = useState<CrewModeId>('lawn');
   const [activeStage, setActiveStage] = useState<number>(0);
   const [captionBlur, setCaptionBlur] = useState<boolean>(false);
-  const [splitPct, setSplitPct] = useState<number>(0);
+  const [splitPct, setSplitPct] = useState<number>(100);
   const [splitAnimate, setSplitAnimate] = useState<boolean>(false);
   const [activeReviewIdx, setActiveReviewIdx] = useState<number>(0);
   const [reviewBlur, setReviewBlur] = useState<boolean>(false);
@@ -591,13 +591,14 @@ export default function App() {
           scrub: true,
           onUpdate: (self: { progress: number }) => {
             if (!isDraggingRef.current) {
-              // progress 0 = handle fully left (before image covers all)
-              // progress 1 = handle fully right (after image fully revealed)
-              const pct = self.progress * 100; // 0..100
+              // progress 0 = handle at right (before fully visible)
+              // progress 1 = handle at left (after fully revealed)
+              // Handle moves RIGHT to LEFT as scroll progresses
+              const pct = 100 - (self.progress * 100); // 100..0
               const cold = compColdRef.current;
               const handle = compHandleRef.current;
               if (cold) {
-                // inset right by (100-pct)% so before image shows from left up to handle
+                // before image (cold) clips from right as handle moves left
                 cold.style.clipPath = `inset(0 ${100 - pct}% 0 0)`;
                 cold.style.transition = 'none';
               }
@@ -609,12 +610,12 @@ export default function App() {
             }
           },
           onLeave: () => {
-            // scrolled past: leave handle fully right (after fully revealed)
-            if (!isDraggingRef.current) updateSplit(100, false);
+            // scrolled past: handle fully left (after fully revealed)
+            if (!isDraggingRef.current) updateSplit(0, false);
           },
           onLeaveBack: () => {
-            // scrolled back above: reset handle to fully left (before fully visible)
-            if (!isDraggingRef.current) updateSplit(0, false);
+            // scrolled back above: reset handle to fully right (before fully visible)
+            if (!isDraggingRef.current) updateSplit(100, false);
           },
         });
       }
