@@ -588,30 +588,26 @@ export default function App() {
           end: '+=120%',
           pin: true,
           anticipatePin: 1,
-          scrub: 0.6,
+          scrub: 0.8,
           onUpdate: (self: { progress: number }) => {
             if (!isDraggingRef.current) {
-              // progress 0 ? 1: before image (100%) slides away revealing after image (0%)
-              const clamped = Math.max(0, Math.min(100, Math.round(100 - self.progress * 100)));
+              // Drive handle from 100 (fully before, left) ? 0 (fully after, right) as user scrolls down
+              const pct = Math.max(2, Math.min(98, 100 - self.progress * 100));
               if (compColdRef.current) {
-                compColdRef.current.style.clipPath = `inset(0 ${100 - clamped}% 0 0)`;
+                compColdRef.current.style.clipPath = `inset(0 ${100 - pct}% 0 0)`;
                 compColdRef.current.style.transition = 'none';
               }
               if (compHandleRef.current) {
-                compHandleRef.current.style.left = `clamp(2px, ${clamped}%, calc(100% - 2px))`;
+                compHandleRef.current.style.left = `${pct}%`;
                 compHandleRef.current.style.transition = 'none';
               }
             }
           },
           onLeave: () => {
-            if (!isDraggingRef.current) {
-              setSplitPct(0);
-            }
+            if (!isDraggingRef.current) updateSplit(2, false);
           },
           onLeaveBack: () => {
-            if (!isDraggingRef.current) {
-              setSplitPct(100);
-            }
+            if (!isDraggingRef.current) updateSplit(100, false);
           },
         });
       }
@@ -1449,7 +1445,7 @@ export default function App() {
 
               <div
                 className={`comparison-handle${
-                  splitPct <= 2 || splitPct >= 98 ? ' is-edge' : ''
+                  splitPct <= 1 ? ' is-edge' : ''
                 }`}
                 id="comparison-handle"
                 role="slider"
